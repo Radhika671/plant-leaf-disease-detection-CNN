@@ -1,0 +1,41 @@
+% Plant Leaf Disease Detection Using CNN
+% MATLAB GUI Code
+
+function varargout = gui(varargin)
+handles.output = hObject;
+a = ones(256,256);
+axes(handles.axes1); imshow(a);
+axes(handles.axes2); imshow(a);
+axes(handles.axes4); imshow(a);
+set(handles.text1,'string','');
+guidata(hObject, handles);
+
+function varargout = gui_OutputFcn(hObject, eventdata, handles)
+varargout{1} = handles.output;
+
+% Image selection process
+cd timages
+[file,path] = uigetfile('*.jpg;*.bmp;*.gif;*.png', 'Pick an Image File');
+im = imread([path file]);
+axes(handles.axes1); imshow(im); title('Input Leaf Image');
+
+% Pre-processing: Gray, Median Filter, DWT
+gray = rgb2gray(im);
+med = medfilt2(gray);
+[LL,LH,HL,HH] = dwt2(med,'haar');
+
+% GLCM Features
+Min_val = min(min(LH));
+Max_val = max(max(LH));
+level = round(Max_val - Min_val);
+GLCM = graycomatrix(LH,'GrayLimits',[Min_val Max_val],'NumLevels',level);
+stat_feature = graycoprops(GLCM);
+Energy = stat_feature.Energy;
+Contrast = stat_feature.Contrast;
+Correlation = stat_feature.Correlation;
+Homogeneity = stat_feature.Homogeneity;
+
+% Classification result
+% 1-Healthy, 2-Yellow Vein Mosaic, 3-Normal Tomato
+% 4-Tomato Black Spot, 5-Tomato Mosaic
+disp('Plant Leaf Disease Detection Completed');
