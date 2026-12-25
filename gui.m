@@ -39,3 +39,39 @@ Homogeneity = stat_feature.Homogeneity;
 % 1-Healthy, 2-Yellow Vein Mosaic, 3-Normal Tomato
 % 4-Tomato Black Spot, 5-Tomato Mosaic
 disp('Plant Leaf Disease Detection Completed');
+
+% Disease Classification Display
+if result == 1
+    set(handles.text1,'string','Healthy Leaf');
+elseif result == 2
+    set(handles.text1,'string','Yellow Vein Mosaic Disease');
+elseif result == 3
+    set(handles.text1,'string','Normal Tomato Leaf');
+elseif result == 4
+    set(handles.text1,'string','Tomato Black Spot Disease');
+elseif result == 5
+    set(handles.text1,'string','Tomato Mosaic Disease');
+end
+
+% Segmentation Process
+gray_im = rgb2gray(im);
+level_seg = graythresh(gray_im);
+bw = im2bw(gray_im, level_seg);
+bw = bwareaopen(bw, 100);
+bw = imfill(bw, 'holes');
+
+axes(handles.axes2);
+imshow(bw);
+title('Segmented Leaf Image');
+
+% Leaf Area Calculation
+leaf_area = sum(bw(:));
+total_area = numel(bw);
+disease_percentage = (leaf_area / total_area) * 100;
+disp(['Leaf Area: ', num2str(leaf_area)]);
+disp(['Disease Percentage: ', num2str(disease_percentage), '%']);
+
+% Final Output
+axes(handles.axes4);
+imshow(im);
+title('Disease Detected Leaf');
